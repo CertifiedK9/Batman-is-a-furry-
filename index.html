@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Chaos Clan PRO</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#050505;
+color:white;
+text-align:center;
+margin:0;
+}
+
+header{
+background:#6b0000;
+padding:20px;
+}
+
+nav{
+background:#111;
+padding:10px;
+}
+
+nav button{
+padding:10px;
+margin:5px;
+background:red;
+border:none;
+color:white;
+cursor:pointer;
+}
+
+section{
+display:none;
+padding:20px;
+}
+
+input,select,button{
+padding:10px;
+margin:5px;
+}
+
+.profile{
+background:#1a1a1a;
+padding:10px;
+margin:10px;
+border-radius:8px;
+}
+
+.profile img{
+width:70px;
+height:70px;
+border-radius:50%;
+}
+
+.chatBox{
+height:200px;
+overflow:auto;
+background:#111;
+padding:10px;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<header>
+
+<h1>𝕮𝖍𝖆𝖔𝖘</h1>
+
+<p>Leader: 𝕷𝖔𝖗𝖉✞𝕮𝖍𝖆𝖔𝖘 Ⅶ</p>
+
+</header>
+
+
+
+<nav>
+
+<button onclick="openPage('register')">Register</button>
+<button onclick="openPage('login')">Login</button>
+<button onclick="openPage('pokemon')">Pokémon Orders</button>
+<button onclick="openPage('auction')">Card Auctions</button>
+<button onclick="openPage('chat')">Clan Chat</button>
+<button onclick="openPage('music')">Music</button>
+<button onclick="openPage('ranking')">Rankings</button>
+
+</nav>
+
+
+
+<section id="register">
+
+<h2>Create Account</h2>
+
+<input id="regUser" placeholder="Username">
+
+<input id="regPass" type="password" placeholder="Password">
+
+<input id="regWhats" placeholder="WhatsApp Number">
+
+<br>
+
+<input type="file" id="regPfp">
+
+<br>
+
+<button onclick="register()">Register</button>
+
+</section>
+
+
+
+<section id="login">
+
+<h2>Login</h2>
+
+<input id="loginUser" placeholder="Username">
+
+<input id="loginPass" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p id="loginStatus"></p>
+
+</section>
+
+
+
+<section id="pokemon">
+
+<h2>Order Pokémon</h2>
+
+<select id="pokemonList"></select>
+
+<input id="qty" placeholder="Quantity">
+
+<button onclick="orderPokemon()">Order</button>
+
+<ul id="orders"></ul>
+
+</section>
+
+
+
+<section id="auction">
+
+<h2>Card Auctions</h2>
+
+<input id="cardName" placeholder="Card Name">
+
+<select id="tier">
+<option>S</option>
+<option>6</option>
+<option>5</option>
+</select>
+
+<input id="bid" placeholder="Starting Bid">
+
+<button onclick="createAuction()">Create Auction</button>
+
+<ul id="auctionList"></ul>
+
+</section>
+
+
+
+<section id="chat">
+
+<h2>Clan Chat</h2>
+
+<div class="chatBox" id="chatBox"></div>
+
+<input id="chatInput">
+
+<button onclick="sendMessage()">Send</button>
+
+</section>
+
+
+
+<section id="music">
+
+<h2>Clan Music</h2>
+
+<input type="file" id="musicFile">
+
+<button onclick="loadMusic()">Play Music</button>
+
+<br><br>
+
+<audio id="player" controls loop></audio>
+
+</section>
+
+
+
+<section id="ranking">
+
+<h2>Clan Rankings</h2>
+
+<ul id="rankList"></ul>
+
+</section>
+
+
+
+<script>
+
+function openPage(p){
+
+document.querySelectorAll("section").forEach(s=>s.style.display="none")
+
+document.getElementById(p).style.display="block"
+
+}
+
+openPage("register")
+
+
+
+let users=JSON.parse(localStorage.getItem("users"))||[]
+let auctions=JSON.parse(localStorage.getItem("auctions"))||[]
+let orders=JSON.parse(localStorage.getItem("orders"))||[]
+let chat=JSON.parse(localStorage.getItem("chat"))||[]
+let currentUser=null
+
+
+
+function register(){
+
+let user=document.getElementById("regUser").value
+let pass=document.getElementById("regPass").value
+let whats=document.getElementById("regWhats").value
+let file=document.getElementById("regPfp").files[0]
+
+let reader=new FileReader()
+
+reader.onload=function(){
+
+users.push({
+
+user:user,
+pass:pass,
+whats:whats,
+pfp:reader.result,
+points:0
+
+})
+
+localStorage.setItem("users",JSON.stringify(users))
+
+alert("Account created")
+
+}
+
+reader.readAsDataURL(file)
+
+}
+
+
+
+function login(){
+
+let u=document.getElementById("loginUser").value
+let p=document.getElementById("loginPass").value
+
+let found=users.find(x=>x.user==u && x.pass==p)
+
+if(found){
+
+currentUser=found
+
+document.getElementById("loginStatus").innerText="Logged in as "+u
+
+}else{
+
+document.getElementById("loginStatus").innerText="Login failed"
+
+}
+
+}
+
+
+
+function orderPokemon(){
+
+let pokemon=document.getElementById("pokemonList").value
+let qty=document.getElementById("qty").value
+
+orders.push({pokemon,qty})
+
+localStorage.setItem("orders",JSON.stringify(orders))
+
+renderOrders()
+
+}
+
+
+
+function renderOrders(){
+
+let list=document.getElementById("orders")
+
+list.innerHTML=""
+
+orders.forEach(o=>{
+
+list.innerHTML+=`<li>${o.pokemon} x${o.qty}</li>`
+
+})
+
+}
+
+renderOrders()
+
+
+
+function createAuction(){
+
+let card=document.getElementById("cardName").value
+let tier=document.getElementById("tier").value
+let bid=document.getElementById("bid").value
+
+auctions.push({card,tier,bid})
+
+localStorage.setItem("auctions",JSON.stringify(auctions))
+
+renderAuctions()
+
+}
+
+
+
+function renderAuctions(){
+
+let list=document.getElementById("auctionList")
+
+list.innerHTML=""
+
+auctions.forEach((a,i)=>{
+
+list.innerHTML+=`
+
+<li>
+
+${a.card} | Tier ${a.tier} | Bid ${a.bid}
+
+<button onclick="bidUp(${i})">Bid +10</button>
+
+</li>
+
+`
+
+})
+
+}
+
+renderAuctions()
+
+
+
+function bidUp(i){
+
+auctions[i].bid=parseInt(auctions[i].bid)+10
+
+localStorage.setItem("auctions",JSON.stringify(auctions))
+
+renderAuctions()
+
+}
+
+
+
+function sendMessage(){
+
+let msg=document.getElementById("chatInput").value
+
+chat.push(msg)
+
+localStorage.setItem("chat",JSON.stringify(chat))
+
+renderChat()
+
+}
+
+
+
+function renderChat(){
+
+let box=document.getElementById("chatBox")
+
+box.innerHTML=""
+
+chat.forEach(m=>{
+
+box.innerHTML+=`<p>${m}</p>`
+
+})
+
+}
+
+renderChat()
+
+
+
+function loadMusic(){
+
+let file=document.getElementById("musicFile").files[0]
+
+let url=URL.createObjectURL(file)
+
+let player=document.getElementById("player")
+
+player.src=url
+
+player.play()
+
+}
+
+
+
+async function loadPokemon(){
+
+let select=document.getElementById("pokemonList")
+
+let res=await fetch("https://pokeapi.co/api/v2/pokemon?limit=1000")
+
+let data=await res.json()
+
+data.results.forEach(p=>{
+
+let opt=document.createElement("option")
+
+opt.text=p.name
+
+select.add(opt)
+
+})
+
+}
+
+loadPokemon()
+
+
+
+function renderRanking(){
+
+let list=document.getElementById("rankList")
+
+list.innerHTML=""
+
+users.sort((a,b)=>b.points-a.points)
+
+users.forEach(u=>{
+
+list.innerHTML+=`<li>${u.user} - ${u.points} pts</li>`
+
+})
+
+}
+
+renderRanking()
+
+</script>
